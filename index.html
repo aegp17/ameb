@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMEB · Arquitectura multi-robot con comportamiento emergente</title>
+<meta name="description" content="Simulación interactiva de AMEB, la arquitectura para sistemas multi-robots con comportamiento emergente de la tesis doctoral «Cooperación de Múltiples Robots» (ULA, 2019).">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#inicio" aria-label="AMEB, inicio">
+      <svg class="brand-mark" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="8" r="4"/><circle cx="8" cy="27" r="4"/><circle cx="30" cy="27" r="4"/><path d="M17 12 10 23M21 12l7 11M12 27h14"/><circle class="core" cx="19" cy="21" r="2.6"/></svg>
+      <span>
+        <span class="brand-name">AMEB</span>
+        <span class="brand-sub">Arquitectura para sistemas multi-robots con comportamiento emergente</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#simulacion">Simulación</a>
+      <a href="#arquitectura">Arquitectura</a>
+      <a href="#verificacion">Verificación</a>
+      <a href="#tesis">Tesis</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="wrap intro">
+    <div>
+      <h1>Cooperación de múltiples robots, en vivo</h1>
+      <p class="lead">Simulación de AMEB, la arquitectura de la tesis doctoral de Ángel Eduardo Gil Pérez (Universidad de Los Andes, 2019). Cada robot decide solo, con su emoción y lo que percibe; la coordinación del grupo emerge. Todo corre en tu navegador.</p>
+    </div>
+    <div class="scenario-card" id="scenario-card" aria-live="polite">
+      <div class="scenario-card-head"><span id="scenario-title">Transporte cooperativo</span><span class="chip" id="scenario-tag">hormigas · 4.1.1</span></div>
+      <p id="scenario-summary"></p>
+    </div>
+  </section>
+
+  <section class="wrap controls" id="simulacion" aria-label="Controles de la simulación">
+    <div class="segmented" role="radiogroup" aria-label="Escenario">
+      <button type="button" role="radio" data-scenario="transport" aria-checked="true">Transporte cooperativo</button>
+      <button type="button" role="radio" data-scenario="routes" aria-checked="false">Búsqueda de rutas</button>
+      <button type="button" role="radio" data-scenario="nectar" aria-checked="false">Recolección de néctar</button>
+    </div>
+    <div class="control-group">
+      <label for="robot-count">Robots</label>
+      <input type="range" id="robot-count" min="10" max="400" step="10" value="60">
+      <output id="robot-count-out" for="robot-count">60</output>
+      <span class="hint" id="capacity-hint">midiendo capacidad…</span>
+    </div>
+    <div class="control-group">
+      <button type="button" class="btn" id="btn-play" aria-pressed="false">Pausa</button>
+      <button type="button" class="btn" id="btn-reset">Reiniciar</button>
+      <label class="sr-only" for="speed">Velocidad</label>
+      <select id="speed" class="select">
+        <option value="0.5">0,5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+    </div>
+    <div class="control-group toggles">
+      <label class="toggle"><input type="checkbox" id="opt-emotions" checked><span>Emociones</span></label>
+      <label class="toggle"><input type="checkbox" id="opt-ar2p" checked><span>Reconocimiento AR2P</span></label>
+      <label class="toggle"><input type="checkbox" id="opt-pheromones" checked><span>Feromonas</span></label>
+      <label class="toggle"><span>Canal</span>
+        <select id="opt-channel" class="select">
+          <option value="xbee">IEEE 802.15.4 (XBee)</option>
+          <option value="bluetooth">Bluetooth</option>
+          <option value="wifi">Wi-Fi</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="wrap stage">
+    <div class="panel arena-panel">
+      <div class="panel-head">
+        <h2>Entorno</h2>
+        <p>Haz clic en un robot para seguirlo</p>
+      </div>
+      <div class="arena-box" id="arena-box">
+        <canvas id="arena" aria-label="Entorno de la simulación: robots, marcas en el suelo, obstáculos y feromonas"></canvas>
+        <div class="hud" id="hud"></div>
+      </div>
+      <div class="legend" id="emotion-legend"></div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+
+    <div class="panel arch-panel" id="arquitectura">
+      <div class="panel-head">
+        <h2>Modelo de la arquitectura</h2>
+        <div class="segmented small" role="radiogroup" aria-label="Flujo mostrado">
+          <button type="button" role="radio" data-flow="global" aria-checked="true">Global</button>
+          <button type="button" role="radio" data-flow="focus" aria-checked="false" id="flow-focus">Robot —</button>
+        </div>
+      </div>
+      <div class="arch-box" id="arch-box"></div>
+      <div class="legend flow-legend" id="flow-legend"></div>
+      <p class="note">Cada partícula es un evento: un estímulo, una regla que se dispara, un mensaje, una emoción publicada o conocimiento que sube o baja. La densidad sigue los eventos por segundo.</p>
+    </div>
+  </section>
+
+  <section class="wrap lower">
+    <article class="panel card">
+      <div class="card-head"><h2>Estados emocionales</h2><span class="hint">últimos 2 min</span></div>
+      <div class="chart" id="chart-emotions"></div>
+      <div class="legend" id="emotion-legend-2"></div>
+    </article>
+    <article class="panel card">
+      <div class="card-head"><h2>Comportamiento e interacción</h2><span class="hint">en vivo</span></div>
+      <div id="behavior-bars" class="bars"></div>
+      <div class="chart small" id="chart-interactions"></div>
+      <div class="legend" id="interaction-legend"></div>
+    </article>
+    <article class="panel card" id="verificacion">
+      <div class="card-head"><h2>Verificación con el MCD</h2>
+        <div class="segmented small" role="radiogroup" aria-label="Estado inicial del mapa">
+          <button type="button" role="radio" data-fcm="live" aria-checked="true">En vivo</button>
+          <button type="button" role="radio" data-fcm="cooperation" aria-checked="false">Tabla 4.8</button>
+          <button type="button" role="radio" data-fcm="consensus" aria-checked="false">Tabla 4.9</button>
+        </div>
+      </div>
+      <div id="fcm" class="fcm"></div>
+      <p class="note" id="fcm-note"></p>
+    </article>
+    <article class="panel card" id="inspector">
+      <div class="card-head"><h2 id="inspector-title">Robot seleccionado</h2><span class="hint" id="inspector-hint">clic en el entorno</span></div>
+      <div id="inspector-body" class="inspector"></div>
+    </article>
+  </section>
+
+  <section class="wrap thesis" id="tesis">
+    <div class="thesis-head">
+      <h2>La tesis</h2>
+      <p>«Cooperación de Múltiples Robots». Doctorado en Ciencias Aplicadas, Facultad de Ingeniería, Universidad de Los Andes, Mérida, 2019. Director: José Aguilar. Codirectores: Eladio Dapena y Rafael Rivas.</p>
+    </div>
+    <div class="thesis-grid">
+      <article class="tcard">
+        <h3>El problema</h3>
+        <p>Muchas tareas superan a un robot solo. Coordinar a un grupo sin un control central es el reto: en los enjambres, robots simples, con poca información local, logran juntos comportamientos que ninguno haría por sí solo.</p>
+      </article>
+      <article class="tcard">
+        <h3>Objetivos</h3>
+        <ol>
+          <li>Definir un modelo arquitectónico para gestionar sistemas multi-robots con comportamiento emergente.</li>
+          <li>Proponer un modelo emocional artificial para los robots.</li>
+          <li>Verificar la aparición de la emergencia y la auto-organización.</li>
+        </ol>
+      </article>
+      <article class="tcard">
+        <h3>Tres niveles</h3>
+        <p><strong>Individual:</strong> percepción, actuación y un módulo conductual con capas reactiva, cognitiva, social y afectiva. <strong>Colectivo:</strong> coordinación emergente con gestores de interacciones, mensajes, canal y acciones. <strong>Conocimiento:</strong> memoria compartida, con socialización, agregación y apropiación.</p>
+      </article>
+      <article class="tcard">
+        <h3>Modelo emocional</h3>
+        <div class="axis" id="axis-figure" aria-label="Eje de satisfacción de −1 a 1"></div>
+        <p>El índice de satisfacción sale de un sistema difuso con cuatro entradas: batería, operación, seguridad e interacción. La alegría lleva a imitar al grupo, la tristeza y el rechazo a razonar, la ira a reaccionar. La emoción también escala la velocidad y el alcance de los sensores (ecuaciones 3.1 y 3.2).</p>
+      </article>
+      <article class="tcard">
+        <h3>Verificación</h3>
+        <p>Un mapa cognitivo difuso relaciona diez conceptos de la arquitectura con siete propiedades emergentes (densidad, diversidad, síntesis, independencia, emotividad, auto-organización y emergencia). Aquí se alimenta con lo que mide la simulación o con los estados iniciales de las tablas 4.8 y 4.9.</p>
+      </article>
+      <article class="tcard">
+        <h3>Reconocimiento de emociones</h3>
+        <p>Con el algoritmo AR2P cada robot reconoce la emoción de los demás a partir de sus subestados en la memoria compartida, y dirige sus mensajes: la ayuda para mover un objeto va a los alegres, la ubicación de una flor a los tristes.</p>
+      </article>
+    </div>
+
+    <div class="thesis-cols">
+      <article class="tcard wide">
+        <h3>Publicaciones asociadas (Anexo B)</h3>
+        <ol class="pubs">
+          <li>Arquitectura Adaptativa de Cooperación para Múltiples Robots: primera aproximación al diseño conceptual. CoNCISA, 2013.</li>
+          <li>Implementación de Mecanismos de Cooperación en una Arquitectura Adaptativa para Sistemas Multi-robots. XII Congreso Internacional de Métodos Numéricos en Ingeniería y Ciencias Aplicadas, 2014.</li>
+          <li>Architecture for Multi-robot Systems with Emergent Behavior. ICAI, 2015.</li>
+          <li>Diseño de una plataforma multi-robot de propósito general. XIII Simulación y aplicaciones recientes para ciencia y tecnología, 2016.</li>
+          <li>Diseño de una plataforma multi-robot de propósito general (K. Hernández et al.). Simulación y aplicaciones recientes para ciencia y tecnología, vol. 8, 2016.</li>
+          <li>Módulo conductual inmerso en una arquitectura de control para sistemas multi-robots. Ingeniería al Día, 2016.</li>
+          <li>Verification of the emergence in an architecture for multi-robot systems (AMEB). Latin American Journal of Computing, 2018.</li>
+          <li>Emergence analysis in a Multi-robot System. CLEI, 2018.</li>
+          <li>Coordinación emergente en sistemas multi-robots. UIS Ingenierías, 2019. <a href="https://doi.org/10.18273/revuin.v18n3-2019008" rel="noopener">DOI</a></li>
+          <li>A Control Architecture for Robot Swarms (AMEB). Cybernetics and Systems, 2019.</li>
+          <li>Un sistema multi-robot heterogéneo basado en el algoritmo ACO para tareas de exploración y búsqueda. Avances y Retos de la Ciencia e Ingeniería, 2019.</li>
+        </ol>
+      </article>
+      <article class="tcard wide" id="decisiones">
+        <h3>Qué completa esta implementación</h3>
+        <p>La tesis fija la estructura; algunos valores numéricos no están publicados y aquí se eligieron así:</p>
+        <ul>
+          <li><strong>Base de reglas difusas:</strong> 81 reglas monótonas en las cuatro entradas, generadas por puntuación; la tesis muestra cuatro de ejemplo. Conjuntos de salida en el orden de la figura 3.10.</li>
+          <li><strong>Subestados:</strong> la tesis los define sobre el tiempo total; aquí usan una ventana móvil de unos 15 s para que la emoción pueda cambiar.</li>
+          <li><strong>AR2P:</strong> los pesos de los módulos de emoción se aprenden de la misma base de reglas; el ejemplo de la tabla 4.11 se reproduce tal cual en las pruebas.</li>
+          <li><strong>MCD:</strong> las relaciones son las de la sección 4.2 con peso 0,5 y función sigmoide; la tesis no publica la matriz de pesos.</li>
+          <li><strong>Evasión entre robots:</strong> separación reactiva con sondas, no ORCA.</li>
+          <li><strong>Plataforma:</strong> robots simulados con los sensores del anexo A (infrarrojos de suelo, proximidad y un sensor virtual de feromona).</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>Gil Pérez, Á. E. (2019). <em>Cooperación de Múltiples Robots</em>. Tesis doctoral, Universidad de Los Andes, Mérida.</span>
+    <span><a href="https://github.com/aegp17/ameb" rel="noopener">Código fuente</a></span>
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip" role="status" hidden></div>
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
