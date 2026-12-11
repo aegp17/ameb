@@ -95,6 +95,8 @@ h1 { margin: 0; font: 600 30px/1.2 var(--display); letter-spacing: -0.01em; }
 .segmented button:hover { color: var(--text); }
 .segmented button[aria-checked="true"] { background: #1d2b48; color: var(--text); }
 .segmented.small button { padding: 5px 10px; min-height: 30px; font-size: 12px; }
+.segmented.block { display: flex; flex-wrap: nowrap; flex-basis: 100%; }
+.segmented.block button { flex: 1 1 0; white-space: nowrap; }
 .segmented button:focus-visible, .btn:focus-visible, .select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .control-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); }
@@ -179,6 +181,7 @@ input[type="range"] { width: 170px; accent-color: var(--accent); }
 .arch-svg .glow { fill: none; stroke-width: 2; }
 
 .note { margin: 0; color: var(--faint); font-size: 12px; }
+.card-lead { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
 
 .lower { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
 .card { display: flex; flex-direction: column; gap: 10px; }

@@ -95,9 +95,10 @@ export function renderBehaviorBars(el, world) {
 }
 
 export class FcmPanel {
-  constructor(el, noteEl) {
+  constructor(el, noteEl, captionEl) {
     this.el = el;
     this.noteEl = noteEl;
+    this.captionEl = captionEl;
     this.mode = 'live';
     this.clock = 0;
     this.result = null;
@@ -138,8 +139,9 @@ export class FcmPanel {
     }).join('');
     const inputs = CONCEPTS.filter((c) => c.kind === 'arch').map((c) => `<span title="${esc(c.name)}">${c.id} ${num(this.input[conceptIndex(c.id)])}</span>`).join('');
     this.el.innerHTML = `${rows}<div class="fcm-sep"></div><div class="fcm-inputs">${inputs}</div>`;
-    const src = this.mode === 'live' ? 'Entrada medida en la simulación cada 2 s.' : `Estado inicial de la ${PRESETS[this.mode].label.toLowerCase()}; la marca ámbar es el valor que reporta la tesis.`;
-    this.noteEl.textContent = `${src} ${converged ? 'Converge' : 'Se detiene'} en ${iterations} iteraciones (ecuación 4.1, sigmoide, pesos 0,5 supuestos). Bandas: bajo < 1/3 ≤ medio < 2/3 ≤ alto.`;
+    if (this.captionEl) this.captionEl.textContent = this.mode === 'live' ? 'Datos de la simulación en curso: ¿la arquitectura produce comportamiento emergente?' : PRESETS[this.mode].caption;
+    const src = this.mode === 'live' ? 'Entrada medida en la simulación cada 2 s.' : `Parte de los valores iniciales del ${PRESETS[this.mode].label}; la marca ámbar es el valor final que reporta la tesis.`;
+    this.noteEl.textContent = `${src} ${converged ? 'Converge' : 'Se detiene'} en ${iterations} iteraciones (regla de actualización del MCD, ecuación 4.1, con sigmoide y pesos 0,5 supuestos). Bandas: bajo < 1/3 ≤ medio < 2/3 ≤ alto.`;
   }
 }
 

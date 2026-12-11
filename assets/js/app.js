@@ -33,7 +33,7 @@ const interactionChart = new LineChart(
   tooltip,
   '/s'
 );
-const fcm = new FcmPanel($('fcm'), $('fcm-note'));
+const fcm = new FcmPanel($('fcm'), $('fcm-note'), $('fcm-caption'));
 
 let world = null;
 let acc = 0;

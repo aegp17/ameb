@@ -12,45 +12,51 @@ export const FLOW_TYPES = {
 };
 
 const EDGES = [
-  { flow: FLOW.ENV_PER, type: 'stimulus', d: 'M46,278 L74,278' },
-  { flow: FLOW.PER_CON, type: 'stimulus', d: 'M186,268 C202,262 214,262 228,262 L320,262 C330,262 326,292 334,292' },
-  { flow: FLOW.PER_AFF, type: 'emotion', d: 'M186,290 C204,290 204,314 220,314' },
-  { flow: FLOW.PER_INT, type: 'indirect', d: 'M92,256 C92,240 66,244 66,226 L66,84 C66,76 70,74 74,74' },
+  { flow: FLOW.ENV_PER, type: 'stimulus', d: 'M46,284 L74,284' },
+  { flow: FLOW.PER_CON, type: 'stimulus', d: 'M186,268 C202,262 214,262 228,262 L338,262 C348,262 346,292 356,292' },
+  { flow: FLOW.PER_AFF, type: 'emotion', d: 'M186,290 C202,290 202,316 216,316' },
+  { flow: FLOW.PER_INT, type: 'indirect', d: 'M74,264 C67,264 63,260 63,252 L63,84 C63,77 67,74 74,74' },
   { flow: FLOW.INT_ACT, type: 'indirect', d: 'M162,96 L162,116' },
   { flow: FLOW.INT_MSG, type: 'message', d: 'M250,74 L268,74' },
-  { flow: FLOW.MSG_CH, type: 'message', d: 'M404,74 L420,74' },
-  { flow: FLOW.CH_ENV, type: 'message', d: 'M484,52 C484,30 470,16 450,16 L46,16' },
-  { flow: FLOW.AR2P_MSG, type: 'emotion', d: 'M380,116 C380,106 336,108 336,96' },
-  { flow: FLOW.ACT_CON, type: 'action', d: 'M210,200 C210,240 420,236 420,274' },
-  { flow: FLOW.AFF_SEL, type: 'emotion', d: 'M266,332 L266,350' },
-  { flow: FLOW.AFF_SEL, type: 'emotion', d: 'M266,386 L266,470' },
-  { flow: FLOW.LAY_SEL, type: 'action', d: 'M334,345 C322,345 326,490 312,490' },
-  { flow: FLOW.SEL_ACT, type: 'action', d: 'M220,494 C204,494 202,510 186,510' },
+  { flow: FLOW.MSG_CH, type: 'message', d: 'M396,74 L412,74' },
+  { flow: FLOW.CH_ENV, type: 'message', d: 'M480,52 C480,30 466,16 446,16 L46,16' },
+  { flow: FLOW.AR2P_MSG, type: 'emotion', d: 'M380,116 C380,106 332,108 332,96' },
+  { flow: FLOW.ACT_CON, type: 'action', d: 'M210,200 C210,240 390,236 390,274' },
+  { flow: FLOW.AFF_SEL, type: 'emotion', d: 'M273,344 L273,358' },
+  { flow: FLOW.AFF_SEL, type: 'emotion', d: 'M273,406 L273,466' },
+  { flow: FLOW.LAY_SEL, type: 'action', d: 'M356,336 C349,336 346,342 346,350 L346,482 C346,489 340,491 330,491' },
+  { flow: FLOW.SEL_ACT, type: 'action', d: 'M216,494 C202,494 200,510 186,510' },
   { flow: FLOW.ACT_ENV, type: 'action', d: 'M74,510 L46,510' },
-  { flow: FLOW.CON_MEM, type: 'knowledge', d: 'M536,410 C562,410 566,330 586,330' },
-  { flow: FLOW.MEM_CON, type: 'knowledge', d: 'M586,250 C560,250 560,342 536,342' },
-  { flow: FLOW.AFF_MEM, type: 'emotion', d: 'M266,510 L266,526 Q266,532 272,532 L678,532 Q684,532 684,526 L684,350' },
-  { flow: FLOW.MEM_AR2P, type: 'emotion', d: 'M684,230 C684,180 620,158 548,158' },
-  { flow: FLOW.MEM_AGG, type: 'knowledge', d: 'M600,330 C600,318 670,318 670,330 C670,342 600,342 600,330' }
+  { flow: FLOW.CON_MEM, type: 'knowledge', d: 'M536,431 C562,431 562,330 580,330' },
+  { flow: FLOW.MEM_CON, type: 'knowledge', d: 'M580,250 C556,250 560,380 536,380' },
+  { flow: FLOW.AFF_MEM, type: 'emotion', d: 'M273,514 L273,526 Q273,532 279,532 L690,532 Q696,532 696,526 L696,350' },
+  { flow: FLOW.MEM_AR2P, type: 'emotion', d: 'M690,230 C690,180 620,158 548,158' },
+  { flow: FLOW.MEM_AGG, type: 'knowledge', d: 'M598,330 C598,312 688,312 688,330 C688,348 598,348 598,330' }
 ];
 
 const NODES = [
   { id: 'per', label: 'Percepción', sub: 'sensores · Fe', x: 74, y: 256, w: 112, h: 44, flows: [FLOW.ENV_PER] },
   { id: 'act', label: 'Actuación', sub: 'motores · Fe', x: 74, y: 488, w: 112, h: 44, flows: [FLOW.SEL_ACT] },
   { id: 'int', label: 'Gestor de interacciones', sub: '⟨data, sensor_fuente, Ri⟩', x: 74, y: 52, w: 176, h: 44, flows: [FLOW.PER_INT] },
-  { id: 'msg', label: 'Gestor de mensajes', sub: '⟨I, Sf, Ee, Er⟩', x: 268, y: 52, w: 136, h: 44, flows: [FLOW.INT_MSG] },
-  { id: 'ch', label: 'Gestor de canal', sub: '', x: 420, y: 52, w: 128, h: 44, flows: [FLOW.MSG_CH] },
+  { id: 'msg', label: 'Gestor de mensajes', sub: '⟨I, Sf, Ee, Er⟩', x: 268, y: 52, w: 128, h: 44, flows: [FLOW.INT_MSG], rateAt: 'sub' },
+  { id: 'ch', label: 'Gestor de canal', sub: '', x: 412, y: 52, w: 136, h: 44, flows: [FLOW.MSG_CH] },
   { id: 'rules', label: 'Gestor de acciones', sub: '', x: 74, y: 116, w: 252, h: 84, flows: [FLOW.INT_ACT] },
   { id: 'ar2p', label: 'Reconocimiento AR2P', sub: '', x: 342, y: 116, w: 206, h: 84, flows: [FLOW.MEM_AR2P] },
-  { id: 'model', label: 'Modelo emocional', sub: 'BS · OS · SS · IS', x: 220, y: 296, w: 92, h: 36, flows: [FLOW.PER_AFF], kind: 'affect' },
-  { id: 'fuzzy', label: 'Difuso → SI', sub: '81 reglas', x: 220, y: 350, w: 92, h: 36, flows: [FLOW.AFF_SEL], kind: 'affect' },
-  { id: 'sel', label: 'Selector', sub: 'comportamiento', x: 220, y: 470, w: 92, h: 40, flows: [FLOW.LAY_SEL], kind: 'affect' },
-  { id: 'reactive', label: 'Capa reactiva', sub: '', x: 334, y: 274, w: 202, h: 36, flows: [FLOW.PER_CON] },
-  { id: 'cognitive', label: 'Capa cognitiva', sub: '', x: 334, y: 320, w: 97, h: 44, flows: [] },
-  { id: 'social', label: 'Capa social', sub: '', x: 439, y: 320, w: 97, h: 44, flows: [FLOW.MEM_CON] },
-  { id: 'kb', label: 'Base de conocimiento', sub: '', x: 334, y: 376, w: 202, h: 50, flows: [] },
-  { id: 'mem', label: 'Memoria compartida', sub: '(nube)', x: 586, y: 230, w: 114, h: 120, flows: [FLOW.CON_MEM], kind: 'knowledge' }
+  { id: 'model', label: 'Modelo emocional', sub: 'BS · OS · SS · IS', x: 216, y: 296, w: 114, h: 48, flows: [FLOW.PER_AFF], kind: 'affect', rateAt: 'bottom' },
+  { id: 'fuzzy', label: 'Difuso → SI', sub: '81 reglas', x: 216, y: 358, w: 114, h: 48, flows: [FLOW.AFF_SEL], kind: 'affect', rateAt: 'bottom' },
+  { id: 'sel', label: 'Selector', sub: 'comportamiento', x: 216, y: 466, w: 114, h: 48, flows: [FLOW.LAY_SEL], kind: 'affect', rateAt: 'bottom' },
+  { id: 'reactive', label: 'Capa reactiva', sub: '', x: 356, y: 274, w: 180, h: 36, flows: [FLOW.PER_CON] },
+  { id: 'cognitive', label: 'Capa cognitiva', sub: '', x: 356, y: 318, w: 180, h: 36, flows: [] },
+  { id: 'social', label: 'Capa social', sub: '', x: 356, y: 362, w: 180, h: 36, flows: [FLOW.MEM_CON] },
+  { id: 'kb', label: 'Base de conocimiento', sub: '', x: 356, y: 406, w: 180, h: 50, flows: [] },
+  { id: 'mem', label: 'Memoria compartida', sub: '(nube)', x: 580, y: 230, w: 126, h: 120, flows: [FLOW.CON_MEM], kind: 'knowledge', rateAt: 'sub' }
 ];
+
+const RATE_Y = {
+  top: () => 13,
+  sub: () => 29,
+  bottom: (n) => n.h - 5
+};
 
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -63,7 +69,7 @@ function nodeSvg(n) {
     <rect class="box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="7"></rect>
     <text class="label" x="${n.x + 8}" y="${n.y + 16}">${esc(n.label)}</text>
     ${sub}
-    <text class="rate" x="${n.x + n.w - 6}" y="${n.y + 13}" text-anchor="end" data-rate="${n.id}"></text>
+    <text class="rate" x="${n.x + n.w - 6}" y="${n.y + RATE_Y[n.rateAt || 'top'](n)}" text-anchor="end" data-rate="${n.id}"></text>
   </g>`;
 }
 
@@ -72,7 +78,7 @@ function buildSvg() {
     const col = i % 5;
     const row = Math.floor(i / 5);
     const x = 84 + col * 48;
-    const y = 146 + row * 24;
+    const y = 150 + row * 24;
     return `<g class="chip" data-rule="${i}"><title>${esc(`${r.id} · ${r.stimulus}: ${r.rule}. Acción: ${r.action}`)}</title><rect x="${x}" y="${y}" width="44" height="18" rx="4"></rect><text x="${x + 22}" y="${y + 12.5}" text-anchor="middle">${r.id}</text></g>`;
   }).join('');
   const ar2pBars = EMOTIONS.map((e, i) => {
@@ -85,9 +91,9 @@ function buildSvg() {
     <rect class="node env" x="8" y="10" width="38" height="540" rx="8" style="fill:#0e2530;stroke:#1f5563"></rect>
     <text x="27" y="280" text-anchor="middle" transform="rotate(-90 27 280)" style="font:600 10px Inter,sans-serif;letter-spacing:0.18em;fill:#8fdcf3">ENTORNO · SUELO · RADIO · OBJETOS</text>
     <rect class="band" x="58" y="24" width="504" height="190" rx="10"></rect>
-    <text class="band-title" x="70" y="40">NIVEL COLECTIVO · COORDINACIÓN EMERGENTE</text>
+    <text class="band-title" x="72" y="40">NIVEL COLECTIVO · COORDINACIÓN EMERGENTE</text>
     <rect class="band" x="58" y="226" width="504" height="324" rx="10"></rect>
-    <text class="band-title" x="70" y="243">NIVEL INDIVIDUAL</text>
+    <text class="band-title" x="72" y="243">NIVEL INDIVIDUAL</text>
     <rect class="band" x="574" y="10" width="138" height="540" rx="10" style="fill:#0d1f1d;stroke:#1d4a40"></rect>
     <text class="band-title" x="584" y="30">NIVEL DE</text>
     <text class="band-title" x="584" y="43">CONOCIMIENTO Y</text>
@@ -97,22 +103,23 @@ function buildSvg() {
     <text class="edge-label" x="584" y="104">colectiva en la nube</text>
     <rect class="container" x="200" y="252" width="348" height="286" rx="9"></rect>
     <text class="band-title" x="540" y="266" text-anchor="end">MÓDULO CONDUCTUAL</text>
-    <rect x="212" y="274" width="108" height="250" rx="8" style="fill:#1a1430;stroke:#352a55"></rect>
-    <text class="band-title" x="220" y="289">CAPA AFECTIVA</text>
+    <rect x="208" y="274" width="130" height="250" rx="8" style="fill:#1a1430;stroke:#352a55"></rect>
+    <text class="band-title" x="216" y="289">CAPA AFECTIVA</text>
     ${edges}
     ${nodes}
     ${chips}
     ${ar2pBars}
-    <text class="edge-label" x="590" y="222">apropiación ↓ (top-down)</text>
-    <text class="edge-label" x="590" y="366">socialización ↑</text>
-    <text class="edge-label" x="590" y="378">(bottom-up)</text>
-    <text class="edge-label" x="470" y="528" text-anchor="end">file_robot</text>
-    <text class="edge-label" x="300" y="12">mensaje por radio</text>
-    <text class="sub" x="596" y="276" data-mem="0"></text>
-    <text class="sub" x="596" y="289" data-mem="1"></text>
-    <text class="sub" x="596" y="302" data-mem="2"></text>
-    <text class="edge-label" x="635" y="333" text-anchor="middle">agregación</text>
-    <text class="sub" x="342" y="414" data-kb="0"></text>
+    <text class="edge-label" x="584" y="370">socialización ↑</text>
+    <text class="edge-label" x="584" y="382">(bottom-up)</text>
+    <text class="edge-label" x="584" y="402">apropiación ↓</text>
+    <text class="edge-label" x="584" y="414">(top-down)</text>
+    <text class="edge-label" x="470" y="523" text-anchor="end">file_robot</text>
+    <text class="edge-label" x="300" y="8">mensaje por radio</text>
+    <text class="sub" x="588" y="276" data-mem="0"></text>
+    <text class="sub" x="588" y="289" data-mem="1"></text>
+    <text class="sub" x="588" y="302" data-mem="2"></text>
+    <text class="edge-label" x="643" y="333" text-anchor="middle">agregación</text>
+    <text class="sub" x="364" y="444" data-kb="0"></text>
   </svg>`;
 }
 
@@ -227,7 +234,7 @@ export class ArchitectureView {
   }
 
   updateText(world) {
-    const fmt = (x) => (x >= 100 ? Math.round(x).toString() : x >= 10 ? x.toFixed(0) : x.toFixed(1));
+    const fmt = (x) => (x >= 9950 ? `${Math.round(x / 1000)}k` : x >= 1000 ? `${(x / 1000).toFixed(1)}k` : x >= 10 ? Math.round(x).toString() : x.toFixed(1));
     for (const [, n] of this.nodeEls) {
       const total = n.def.flows.reduce((a, f) => a + this.rates[f], 0);
       if (n.rate) n.rate.textContent = n.def.flows.length ? `${fmt(total)}/s` : '';
@@ -247,12 +254,12 @@ export class ArchitectureView {
       set('cognitive', sel.behaviorType === 'cognitive' ? 'activa' : '—');
       set('social', sel.behaviorType === 'imitative' ? 'activa' : '—');
     } else {
-      set('reactive', `${types.reactive} robots en modo reactivo · prioridad ante choque`);
+      set('reactive', `${types.reactive} robots · prioridad ante choque`);
       set('cognitive', `${types.cognitive} robots`);
       set('social', `${types.imitative} robots`);
     }
     set('ch', CHANNELS[world.opts.channel].label);
-    set('rules', 'Tabla 3.1');
+    set('rules', 'reglas estímulo → acción (R1–R9) y de tarea (T)');
     set('ar2p', world.opts.ar2p ? `aciertos ${latest && latest.ar2p !== null ? Math.round(latest.ar2p * 100) + ' %' : '—'}` : 'desactivado: difusión global');
     const counts = [0, 0, 0, 0, 0];
     for (const v of world.memory.recognized) if (v >= 0) counts[v] += 1;

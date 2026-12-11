@@ -121,12 +121,13 @@
     </article>
     <article class="panel card" id="verificacion">
       <div class="card-head"><h2>Verificación con el MCD</h2>
-        <div class="segmented small" role="radiogroup" aria-label="Estado inicial del mapa">
+        <div class="segmented small block" role="radiogroup" aria-label="Estado inicial del mapa">
           <button type="button" role="radio" data-fcm="live" aria-checked="true">En vivo</button>
-          <button type="button" role="radio" data-fcm="cooperation" aria-checked="false">Tabla 4.8</button>
-          <button type="button" role="radio" data-fcm="consensus" aria-checked="false">Tabla 4.9</button>
+          <button type="button" role="radio" data-fcm="cooperation" aria-checked="false" title="Escenario de cooperación de la tesis, tabla 4.8">Cooperación</button>
+          <button type="button" role="radio" data-fcm="consensus" aria-checked="false" title="Escenario de consenso social de la tesis, tabla 4.9">Consenso</button>
         </div>
       </div>
+      <p class="card-lead" id="fcm-caption"></p>
       <div id="fcm" class="fcm"></div>
       <p class="note" id="fcm-note"></p>
     </article>
@@ -165,7 +166,7 @@
       </article>
       <article class="tcard">
         <h3>Verificación</h3>
-        <p>Un mapa cognitivo difuso relaciona diez conceptos de la arquitectura con siete propiedades emergentes (densidad, diversidad, síntesis, independencia, emotividad, auto-organización y emergencia). Aquí se alimenta con lo que mide la simulación o con los estados iniciales de las tablas 4.8 y 4.9.</p>
+        <p>Un mapa cognitivo difuso relaciona diez conceptos de la arquitectura con siete propiedades emergentes (densidad, diversidad, síntesis, independencia, emotividad, auto-organización y emergencia). Aquí se alimenta con lo que mide la simulación o con los estados iniciales de los dos escenarios de verificación de la tesis: cooperación en el transporte (tabla 4.8) y consenso social en la recolección de néctar (tabla 4.9).</p>
       </article>
       <article class="tcard">
         <h3>Reconocimiento de emociones</h3>
@@ -196,7 +197,7 @@
         <ul>
           <li><strong>Base de reglas difusas:</strong> 81 reglas monótonas en las cuatro entradas, generadas por puntuación; la tesis muestra cuatro de ejemplo. Conjuntos de salida en el orden de la figura 3.10.</li>
           <li><strong>Subestados:</strong> la tesis los define sobre el tiempo total; aquí usan una ventana móvil de unos 15 s para que la emoción pueda cambiar.</li>
-          <li><strong>AR2P:</strong> los pesos de los módulos de emoción se aprenden de la misma base de reglas; el ejemplo de la tabla 4.11 se reproduce tal cual en las pruebas.</li>
+          <li><strong>AR2P:</strong> los pesos de los módulos de emoción se aprenden de la misma base de reglas; el ejemplo de la tesis que reconoce la tristeza (tabla 4.11) se reproduce tal cual en las pruebas.</li>
           <li><strong>MCD:</strong> las relaciones son las de la sección 4.2 con peso 0,5 y función sigmoide; la tesis no publica la matriz de pesos.</li>
           <li><strong>Evasión entre robots:</strong> separación reactiva con sondas, no ORCA.</li>
           <li><strong>Plataforma:</strong> robots simulados con los sensores del anexo A (infrarrojos de suelo, proximidad y un sensor virtual de feromona).</li>

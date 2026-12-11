@@ -55,12 +55,14 @@ function presetFrom(values) {
 
 export const PRESETS = {
   cooperation: {
-    label: 'Tabla 4.8 · cooperación',
+    label: 'escenario de cooperación (tabla 4.8 de la tesis)',
+    caption: 'Escenario de cooperación de la tesis (tabla 4.8): robots que transportan juntos un objeto, como las hormigas.',
     initial: presetFrom([0.25, 0.95, 0.5, 0.95, 0.5, 0.25, 0.95, 0.25, 0.1, 0.95]),
     thesis: { TE: 0.5, CS: 0.88, MA: 0.9, CR: 0.85, CC: 0.72, CE: 0.81, NR: 0.6, TC: 0.97, ID: 0.76, II: 0.86, D: 0.82, DI: 0.84, S: 0.76, IN: 0.82, E: 0.83, AO: 0.97, EM: 0.98 }
   },
   consensus: {
-    label: 'Tabla 4.9 · consenso social',
+    label: 'escenario de consenso social (tabla 4.9 de la tesis)',
+    caption: 'Escenario de consenso social de la tesis (tabla 4.9): robots que recolectan néctar para recargarse, como las abejas.',
     initial: presetFrom([0.95, 0.95, 0.1, 0.95, 0.1, 0.95, 0.5, 0.95, 0.95, 0.1]),
     thesis: { TE: 0.8, CS: 0.81, MA: 0.9, CR: 0.85, CC: 0.73, CE: 0.81, NR: 0.61, TC: 0.98, ID: 0.87, II: 0.76, D: 0.87, DI: 0.88, S: 0.8, IN: 0.86, E: 0.86, AO: 0.99, EM: 1 }
   }
