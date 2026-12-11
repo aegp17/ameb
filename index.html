@@ -170,9 +170,48 @@
       </article>
       <article class="tcard">
         <h3>Reconocimiento de emociones</h3>
-        <p>Con el algoritmo AR2P cada robot reconoce la emoción de los demás a partir de sus subestados en la memoria compartida, y dirige sus mensajes: la ayuda para mover un objeto va a los alegres, la ubicación de una flor a los tristes.</p>
+        <p>Con el algoritmo AR2P cada robot reconoce la emoción de los demás a partir de sus subestados en la memoria compartida, y dirige sus mensajes: la ayuda para mover un objeto va a los alegres, la ubicación de una flor a los tristes. <a href="#ar2p">Cómo funciona</a></p>
       </article>
     </div>
+
+    <article class="tcard ar2p-explainer" id="ar2p">
+      <h3>AR2P: cómo un robot reconoce la emoción de otro</h3>
+      <p class="ar2p-intro">AR2P es el algoritmo recursivo de reconocimiento de patrones de Puerto y Aguilar. En AMEB cada robot lo usa para reconocer la emoción de los demás y dirigir sus mensajes solo a quien los necesita, en lugar de hablarle a todo el grupo.</p>
+      <div class="ar2p-cols">
+        <div>
+          <h4>Qué compara</h4>
+          <p>Cada robot publica en la memoria compartida (<code>file_robot</code>) sus cuatro subestados: batería (BS), operación (OS), seguridad (SS) e interacción (IS), cada uno bajo, normal o alto. AR2P tiene un módulo por emoción (ira, rechazo, neutral, tristeza y alegría) que da un peso a cada una de esas señales.</p>
+        </div>
+        <div>
+          <h4>Cómo decide, en dos pasos</h4>
+          <ol>
+            <li><strong>Señales clave:</strong> solo cuentan las de mayor peso. Si la coincidencia alcanza el umbral ΔU1, la emoción queda reconocida.</li>
+            <li><strong>Mapeo parcial:</strong> si no lo alcanza, compara el patrón completo contra un umbral más bajo, ΔU2.</li>
+          </ol>
+          <p class="ar2p-after">Si ningún módulo lo reconoce, el robot queda sin emoción reconocida y no recibe mensajes dirigidos.</p>
+        </div>
+        <div>
+          <h4>Para qué sirve en la simulación</h4>
+          <p>Cada mensaje ⟨I, Sf, Ee, Er⟩ lleva en Er la emoción reconocida del destinatario. En el néctar, el aviso de una flor va a los robots tristes, que tienen poca batería; en el transporte, la petición de ayuda va a los alegres. Si desmarcas «Reconocimiento AR2P» en los controles, los mensajes vuelven a ser globales: compáralo en «Mensajes dirigidos / globales».</p>
+        </div>
+      </div>
+      <figure class="ar2p-example">
+        <figcaption>Ejemplo de la tesis (tabla 4.11): un robot con este patrón, ¿está triste?</figcaption>
+        <div class="ar2p-step">
+          <span class="name">1. Señales clave</span>
+          <span class="track" aria-hidden="true"><span class="fill" style="width:83.3%"></span><span class="thr" style="left:85%"></span></span>
+          <span class="val">0,833 &lt; ΔU1 0,85</span>
+          <span class="verdict"><span aria-hidden="true">✗</span> no alcanza</span>
+        </div>
+        <div class="ar2p-step">
+          <span class="name">2. Mapeo parcial</span>
+          <span class="track" aria-hidden="true"><span class="fill" style="width:80%"></span><span class="thr" style="left:75%"></span></span>
+          <span class="val">0,80 ≥ ΔU2 0,75</span>
+          <span class="verdict ok"><span aria-hidden="true">✓</span> tristeza reconocida</span>
+        </div>
+      </figure>
+      <p class="note">La tesis solo publica los pesos del módulo de tristeza. Los de las otras cuatro emociones se derivan aquí de la misma base de reglas difusas; con ellos AR2P acierta 80 de los 81 casos de esa base. El porcentaje de aciertos en vivo aparece en el cuadro «Reconocimiento AR2P» del diagrama.</p>
+    </article>
 
     <div class="thesis-cols">
       <article class="tcard wide">

@@ -240,6 +240,23 @@ input[type="range"] { width: 170px; accent-color: var(--accent); }
 .tcard li + li { margin-top: 4px; }
 .tcard strong { color: var(--text); font-weight: 600; }
 .pubs li { font-size: 12.5px; }
+.ar2p-explainer { margin-top: 14px; display: grid; gap: 12px; }
+.ar2p-explainer h3 { margin: 0; }
+.ar2p-intro { max-width: 900px; }
+.ar2p-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.ar2p-cols h4 { margin: 0 0 6px; font: 600 13px var(--display); color: var(--text); }
+.ar2p-cols ol { margin-top: 0; }
+.ar2p-after { margin-top: 6px !important; }
+.ar2p-explainer code { font: 12px var(--mono); color: var(--text); }
+.ar2p-example { margin: 0; padding: 12px 14px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; display: grid; gap: 8px; }
+.ar2p-example figcaption { font-size: 12.5px; color: var(--text); font-weight: 600; }
+.ar2p-step { display: grid; grid-template-columns: 130px minmax(120px, 1fr) 140px 150px; align-items: center; gap: 12px; font-size: 12.5px; color: var(--muted); }
+.ar2p-step .track { position: relative; height: 10px; border-radius: 5px; background: #141d33; }
+.ar2p-step .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--accent); }
+.ar2p-step .thr { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; }
+.ar2p-step .val { font-family: var(--mono); font-size: 12px; color: var(--text); }
+.ar2p-step .verdict { color: var(--muted); }
+.ar2p-step .verdict.ok { color: var(--text); font-weight: 600; }
 
 .axis { position: relative; height: 64px; margin: 4px 0 10px; }
 .axis .rail { position: absolute; left: 0; right: 0; top: 22px; height: 4px; border-radius: 2px; }
@@ -273,6 +290,8 @@ input[type="range"] { width: 170px; accent-color: var(--accent); }
 @media (max-width: 900px) {
   .thesis-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .thesis-cols { grid-template-columns: minmax(0, 1fr); }
+  .ar2p-cols { grid-template-columns: minmax(0, 1fr); }
+  .ar2p-step { grid-template-columns: 120px minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {
