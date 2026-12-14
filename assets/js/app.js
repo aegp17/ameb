@@ -59,7 +59,7 @@ function build() {
 function describeScenario() {
   const sc = SCENARIOS[state.scenario];
   $('scenario-title').textContent = sc.label;
-  $('scenario-tag').textContent = `${sc.inspiration} · sección ${sc.sections}`;
+  $('scenario-tag').textContent = sc.tag || `${sc.inspiration} · sección ${sc.sections}`;
   $('scenario-summary').textContent = sc.summary;
 }
 

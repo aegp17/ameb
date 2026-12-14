@@ -6,7 +6,7 @@ A un lado, el entorno donde los robots interactúan; al otro, el modelo de la ar
 
 ## Qué se puede hacer
 
-- Elegir uno de los tres escenarios de la tesis: transporte cooperativo de un objeto (4.1.1), búsqueda de rutas con feromona (4.1.2) y recolección de néctar (4.2.1.3 y 4.3.3.1).
+- Elegir uno de los tres escenarios de la tesis: transporte cooperativo de un objeto (4.1.1), búsqueda de rutas con feromona (4.1.2) y recolección de néctar (4.2.1.3 y 4.3.3.1). Hay un cuarto, la cacería cooperativa, que la tesis cita (1.7 y 1.8) pero no verifica: se añade como extensión.
 - Cambiar el número de robots, desde 10 hasta el máximo que la página mide en el equipo al cargar.
 - Apagar las emociones, el reconocimiento AR2P o la feromona, y cambiar el canal de radio, para comparar.
 - Hacer clic en un robot y ver su estado mental EM = ⟨C, E, M⟩, sus subestados, cómo lo reconocen los demás y su flujo de información.

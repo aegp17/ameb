@@ -208,8 +208,37 @@ export class ArenaView {
       ctx.textAlign = 'center';
       ctx.fillText(`${ob.pushers.length}/${ob.need}`, x, y + 4 * this.dpr);
     }
+    for (const p of world.preys) this.drawPrey(p);
     if (showMessages) this.drawEffects(world);
     this.drawRobots(world, selectedId);
+  }
+
+  drawPrey(p) {
+    const ctx = this.ctx;
+    const s = this.scale;
+    const x = p.x * s;
+    const y = p.y * s;
+    const r = p.r * s;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(p.heading);
+    ctx.beginPath();
+    ctx.moveTo(r * 1.3, 0);
+    ctx.lineTo(-r * 0.9, r * 0.9);
+    ctx.lineTo(-r * 0.45, 0);
+    ctx.lineTo(-r * 0.9, -r * 0.9);
+    ctx.closePath();
+    ctx.fillStyle = '#f5d48e';
+    ctx.strokeStyle = '#d28e05';
+    ctx.lineWidth = 2 * this.dpr;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    ctx.font = `600 ${Math.round(11 * this.dpr)}px "JetBrains Mono", monospace`;
+    ctx.fillStyle = '#f5d48e';
+    ctx.textAlign = 'center';
+    const above = y - r - 8 * this.dpr;
+    ctx.fillText(`${p.contacts}/${p.need}`, x, above > 14 * this.dpr ? above : y + r + 16 * this.dpr);
   }
 
   drawEffects(world) {
@@ -219,7 +248,7 @@ export class ArenaView {
       const age = world.time - e.t0;
       const k = age / 1;
       const alpha = Math.max(0, 1 - k);
-      const color = e.kind === 'specific' ? '152,135,239' : '201,211,230';
+      const color = e.kind === 'specific' ? '152,135,239' : e.kind === 'capture' ? '245,212,142' : '201,211,230';
       ctx.strokeStyle = `rgba(${color},${0.55 * alpha})`;
       ctx.lineWidth = 1.5 * this.dpr;
       ctx.beginPath();

@@ -4,6 +4,7 @@ import { satisfaction, emotionOf, RULES, EMOTIONS } from '../assets/js/ameb/emot
 import { THESIS_SADNESS, recognize, learnModules, recognizeEmotion } from '../assets/js/ameb/ar2p.js';
 import { PRESETS, runFcm, conceptIndex, zoneOf } from '../assets/js/ameb/fcm.js';
 import { World } from '../assets/js/sim/world.js';
+import { Robot } from '../assets/js/sim/robot.js';
 
 function run(options, seconds) {
   const world = new World(options);
@@ -95,6 +96,42 @@ test('nectar: AR2P sends most messages only to sad robots', () => {
   assert.ok(world.latest.kpi.battery > 0.4, `battery ${world.latest.kpi.battery}`);
   const off = run({ scenario: 'nectar', count: 40, seed: 9, ar2p: false }, 60);
   assert.equal(off.counters.targeted, 0);
+});
+
+test('hunt: the pack captures prey, and never with fewer robots than it needs', () => {
+  const world = run({ scenario: 'hunt', count: 60, seed: 7 }, 120);
+  assert.ok(world.counters.captures >= 10, `captures ${world.counters.captures}`);
+  assert.ok(world.preys.every((p) => p.need >= 3));
+  assert.ok(world.latest.kpi.battery > 0.4, `battery ${world.latest.kpi.battery}`);
+});
+
+test('hunt: a prey is caught only when surrounded, and walls close the circle', () => {
+  const world = new World({ scenario: 'hunt', count: 20, seed: 1 });
+  const prey = world.preys[0];
+  const touching = (angles) => angles.map((a) => ({ a }));
+  prey.x = 600;
+  prey.y = 150;
+  assert.equal(world.cornered(prey, touching([0, 0.6, 1.2])), false);
+  assert.equal(world.cornered(prey, touching([0, (2 * Math.PI) / 3, (4 * Math.PI) / 3])), true);
+  prey.x = prey.r + 4;
+  prey.y = 380;
+  assert.equal(world.cornered(prey, touching([-1.1, 0, 1.1])), true);
+});
+
+test('hunt: spreading toward the free gap catches more prey than straight pursuit', () => {
+  const total = () => [[20, 1], [40, 2], [60, 3]].reduce((sum, [count, seed]) => sum + run({ scenario: 'hunt', count, seed }, 180).counters.captures, 0);
+  const encircling = total();
+  const original = Robot.prototype.encircle;
+  Robot.prototype.encircle = function (world, prey) {
+    this.goTo(world, prey.x, prey.y, 0.95, 'encircle');
+  };
+  let straight;
+  try {
+    straight = total();
+  } finally {
+    Robot.prototype.encircle = original;
+  }
+  assert.ok(encircling > straight * 1.2, `${encircling} vs ${straight}`);
 });
 
 test('with emotions off every robot is neutral with factor 1', () => {

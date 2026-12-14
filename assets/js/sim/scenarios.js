@@ -86,5 +86,37 @@ export const SCENARIOS = {
       const d = 20 + world.rng() * 60;
       return [300 + Math.cos(a) * d, 380 + Math.sin(a) * d];
     }
+  },
+  hunt: {
+    id: 'hunt',
+    label: 'Cacería cooperativa',
+    short: 'Cacería',
+    inspiration: 'lobos',
+    sections: '1.7 · 1.8 · 7.1',
+    tag: 'extensión · lobos · secciones 1.7, 1.8 y 7.1',
+    goal: 'Capturar las presas en grupo',
+    chargerType: 'charger',
+    drain: 1,
+    evaporation: 1.5,
+    summary:
+      'Extensión: la tesis cita la cacería cooperativa (1.7 y 1.8) y define la persecución (7.1), pero no la verifica. Las presas huyen y se cansan. Quien ve una presa la persigue y avisa a los alegres; cada robot se abre hacia el hueco libre y el cerco emerge sin que nadie reparta posiciones.',
+    build(world) {
+      const n = world.opts.count;
+      const capacity = clamp(Math.round(n / 25), 4, 12);
+      world.addZone({ type: 'charger', label: 'Carga', x: 600, y: 380, r: 34, capacity });
+      world.addZone({ type: 'charger', label: 'Carga', x: 1110, y: 680, r: 34, capacity });
+      world.addZone({ type: 'refuge', label: 'Refugio', x: 90, y: 90, r: 44 });
+      world.addObstacle({ x: 300, y: 200, w: 160, h: 22 });
+      world.addObstacle({ x: 300, y: 540, w: 160, h: 22 });
+      world.addObstacle({ x: 760, y: 140, w: 22, h: 160 });
+      world.addObstacle({ x: 760, y: 460, w: 22, h: 160 });
+      world.addObstacle({ x: 980, y: 360, w: 120, h: 22 });
+      const preys = clamp(Math.floor(n / 50) + 1, 1, 5);
+      const need = clamp(Math.round(n / 20), 3, 4);
+      for (let i = 0; i < preys; i++) world.addPrey(need);
+    },
+    spawn(world) {
+      return world.randomFreePoint(20);
+    }
   }
 };

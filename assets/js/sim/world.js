@@ -1,6 +1,6 @@
 import { Robot } from './robot.js';
 import { SCENARIOS } from './scenarios.js';
-import { Grid, SpatialHash, createRng, pointInRect, closestOnRect } from './space.js';
+import { Grid, SpatialHash, createRng, pointInRect, closestOnRect, wrapAngle } from './space.js';
 import { SharedMemory } from '../ameb/knowledge.js';
 import { learnModules } from '../ameb/ar2p.js';
 import { Trace, FLOW } from '../ameb/trace.js';
@@ -36,6 +36,14 @@ function entropy(counts) {
   return h / Math.log(counts.length);
 }
 
+function largestGap(angles) {
+  if (angles.length < 2) return Math.PI * 2;
+  angles.sort((a, b) => a - b);
+  let gap = angles[0] + Math.PI * 2 - angles[angles.length - 1];
+  for (let i = 1; i < angles.length; i++) gap = Math.max(gap, angles[i] - angles[i - 1]);
+  return gap;
+}
+
 function mean(xs) {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
 }
@@ -53,6 +61,7 @@ export class World {
     this.zones = [];
     this.obstacles = [];
     this.objects = [];
+    this.preys = [];
     this.nextRef = 1;
     this.food = this.scenario.id === 'nectar' ? null : new Grid(this.width, this.height, 10);
     this.home = this.scenario.id === 'routes' ? new Grid(this.width, this.height, 10) : null;
@@ -61,16 +70,18 @@ export class World {
     this.memory = new SharedMemory(this.opts.count, MODULES);
     this.queue = [];
     this.effects = [];
-    this.counters = { direct: 0, indirect: 0, messages: 0, targeted: 0, global: 0, deliveries: 0, collisions: 0, delivered: 0, trips: 0, recharges: 0, changes: 0 };
+    this.counters = { direct: 0, indirect: 0, messages: 0, targeted: 0, global: 0, deliveries: 0, collisions: 0, delivered: 0, trips: 0, recharges: 0, changes: 0, captures: 0 };
     this.lastCounters = { ...this.counters };
     this.tripLengths = [];
     this.deliveryTimes = [];
+    this.captureTimes = [];
     this.accuracy = [];
     this.history = [];
     this.latest = null;
     this.timers = { evaporate: 0, aggregate: 0, sample: 0 };
     this.robotRadius = Math.max(3.2, Math.min(9, 9 * Math.sqrt(60 / this.opts.count)));
     this.proxRange = Math.max(40, this.robotRadius * 6);
+    this.preyRange = 170;
     this.scenario.build(this);
     this.nest = this.zones.find((z) => z.type === 'nest') || null;
     this.hive = this.zones.find((z) => z.type === 'hive') || null;
@@ -133,6 +144,36 @@ export class World {
       ob.y = y;
       return;
     }
+  }
+
+  addPrey(need) {
+    const prey = { id: this.preys.length, ref: this.nextRef++, x: 0, y: 0, r: 13, need, heading: this.rng() * Math.PI * 2, speed: 0, maxSpeed: this.vmax * 0.9, vx: 0, vy: 0, stamina: 1, side: 1, wanderAngle: 0, wanderTimer: 0, sense: 150, ring: [], contacts: 0, spawnedAt: 0 };
+    prey.wanderAngle = prey.heading;
+    this.placePrey(prey);
+    this.preys.push(prey);
+    return prey;
+  }
+
+  placePrey(prey) {
+    for (let k = 0; k < 300; k++) {
+      const [x, y] = this.randomFreePoint(prey.r + 30);
+      if (this.zones.some((z) => Math.hypot(z.x - x, z.y - y) < z.r + prey.r + 40)) continue;
+      if (this.preys.some((o) => o !== prey && Math.hypot(o.x - x, o.y - y) < 200)) continue;
+      if (k < 200 && this.robotNear(x, y, 140)) continue;
+      prey.x = x;
+      prey.y = y;
+      return;
+    }
+  }
+
+  robotNear(x, y, range) {
+    if (!this.hash || !this.robots) return false;
+    let found = false;
+    this.hash.query(x, y, range, (j) => {
+      const r = this.robots[j];
+      if (!found && Math.hypot(r.x - x, r.y - y) < range) found = true;
+    });
+    return found;
   }
 
   randomFreePoint(margin) {
@@ -316,6 +357,7 @@ export class World {
     for (const r of this.robots) r.move(this, dt);
     this.updateObjects(dt);
     this.hash.rebuild(this.robots);
+    this.updatePreys(dt);
     this.resolve();
     this.timers.evaporate += dt;
     if (this.timers.evaporate >= 0.25) {
@@ -374,6 +416,91 @@ export class World {
         r.speed = speed;
       }
     }
+  }
+
+  updatePreys(dt) {
+    for (const p of this.preys) {
+      p.ring.length = 0;
+      const touching = [];
+      let fx = 0;
+      let fy = 0;
+      let near = 0;
+      const reach = p.r + this.robotRadius + 6;
+      this.hash.query(p.x, p.y, p.sense, (j) => {
+        const r = this.robots[j];
+        const dx = p.x - r.x;
+        const dy = p.y - r.y;
+        const d = Math.hypot(dx, dy);
+        if (d > p.sense || d < 1e-6) return;
+        fx += dx / (d * d);
+        fy += dy / (d * d);
+        near += 1;
+        const a = Math.atan2(-dy, -dx);
+        if (d < reach) touching.push({ robot: r, a });
+        if (p.ring.length < 32) p.ring.push({ id: j, a });
+      });
+      p.contacts = touching.length;
+      if (touching.length >= p.need && this.cornered(p, touching)) {
+        this.capturePrey(p, touching);
+        continue;
+      }
+      p.stamina = clamp01(p.stamina + dt * (near > 0 ? -1 / 22 : 1 / 12));
+      let desired;
+      if (near > 0) {
+        desired = Math.atan2(fy, fx);
+      } else {
+        p.wanderTimer -= dt;
+        if (p.wanderTimer <= 0) {
+          p.wanderAngle = p.heading + (this.rng() - 0.5) * 1.6;
+          p.wanderTimer = 1 + this.rng() * 2;
+        }
+        desired = p.wanderAngle;
+      }
+      const dir = this.steerObject(p, desired);
+      const turn = wrapAngle(dir - p.heading);
+      const maxTurn = 6 * dt;
+      p.heading = wrapAngle(p.heading + (turn > maxTurn ? maxTurn : turn < -maxTurn ? -maxTurn : turn));
+      const target = near > 0 ? p.maxSpeed * (0.5 + 0.5 * p.stamina) : p.maxSpeed * 0.35;
+      p.speed += (target - p.speed) * Math.min(1, dt * 4);
+      p.vx = Math.cos(p.heading) * p.speed;
+      p.vy = Math.sin(p.heading) * p.speed;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+  }
+
+  cornered(p, touching) {
+    const angles = touching.map((t) => (t.a < 0 ? t.a + Math.PI * 2 : t.a));
+    const d = p.r + 12;
+    for (let k = 0; k < 12; k++) {
+      const a = (k * Math.PI) / 6;
+      if (this.blocked(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 2)) angles.push(a);
+    }
+    return largestGap(angles) < Math.PI;
+  }
+
+  capturePrey(p, touching) {
+    this.counters.captures += 1;
+    this.captureTimes.push(this.time - p.spawnedAt);
+    if (this.captureTimes.length > 20) this.captureTimes.shift();
+    if (this.effects.length < 140) this.effects.push({ x: p.x, y: p.y, t0: this.time, kind: 'capture', from: -1, range: 70, targets: [] });
+    for (const { robot } of touching) {
+      robot.interactionAcc += 0.5;
+      robot.target = null;
+      robot.bc.delete('prey');
+      robot.wanderAngle = Math.atan2(robot.y - p.y, robot.x - p.x);
+      robot.wanderTimer = 2;
+    }
+    const reporter = touching[0].robot;
+    this.memory.socialize({ type: 'prey', x: p.x, y: p.y, ref: p.ref, robot: reporter.id, negative: true });
+    this.trace.hit(FLOW.CON_MEM, reporter.id);
+    p.ref = this.nextRef++;
+    p.spawnedAt = this.time;
+    p.stamina = 1;
+    p.speed = 0;
+    p.contacts = 0;
+    p.ring.length = 0;
+    this.placePrey(p);
   }
 
   steerObject(ob, desired) {
@@ -504,6 +631,48 @@ export class World {
       if (r.x > this.width - r.r) r.x = this.width - r.r;
       if (r.y > this.height - r.r) r.y = this.height - r.r;
     }
+    for (const p of this.preys) this.resolvePrey(p);
+  }
+
+  resolvePrey(p) {
+    this.hash.query(p.x, p.y, p.r + this.robotRadius + 2, (j) => {
+      const r = this.robots[j];
+      let dx = r.x - p.x;
+      let dy = r.y - p.y;
+      const min = p.r + r.r;
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= min * min) return;
+      let d = Math.sqrt(d2);
+      if (d < 1e-6) {
+        dx = 1;
+        dy = 0;
+        d = 1;
+      }
+      const overlap = min - d;
+      const fixed = Boolean(r.charging);
+      const wp = fixed ? 1 : 0.5;
+      p.x -= (dx / d) * overlap * wp;
+      p.y -= (dy / d) * overlap * wp;
+      if (!fixed) {
+        r.x += (dx / d) * overlap * 0.5;
+        r.y += (dy / d) * overlap * 0.5;
+      }
+    });
+    for (const o of this.obstacles) {
+      const [cx, cy] = closestOnRect(p.x, p.y, o);
+      const dx = p.x - cx;
+      const dy = p.y - cy;
+      const d = Math.hypot(dx, dy);
+      if (d >= p.r) continue;
+      if (d < 1e-6) {
+        p.y = p.y < o.y + o.h / 2 ? o.y - p.r : o.y + o.h + p.r;
+        continue;
+      }
+      p.x += (dx / d) * (p.r - d);
+      p.y += (dy / d) * (p.r - d);
+    }
+    p.x = Math.min(this.width - p.r, Math.max(p.r, p.x));
+    p.y = Math.min(this.height - p.r, Math.max(p.r, p.y));
   }
 
   sample() {
@@ -517,6 +686,7 @@ export class World {
     let onTrail = 0;
     let pushing = 0;
     let waiting = 0;
+    let chasing = 0;
     let alive = 0;
     for (const r of robots) {
       emotions[EMOTIONS.indexOf(r.emotion)] += 1;
@@ -529,6 +699,7 @@ export class World {
         if (r.carrying.moving) pushing += 1;
         else waiting += 1;
       }
+      if (r.behavior === 'chase' || r.behavior === 'encircle' || r.behavior === 'intercept') chasing += 1;
       if (this.food && this.scenario.id === 'routes' && this.food.sample(r.x, r.y) >= this.pherHigh) onTrail += 1;
     }
     const span = Math.max(1e-6, this.history.length ? this.time - this.history[this.history.length - 1].t : 0.5);
@@ -576,6 +747,10 @@ export class World {
       pushing,
       waiting,
       deliveryTime: mean(this.deliveryTimes),
+      captures: c.captures,
+      chasing,
+      contacts: this.preys.reduce((a, p) => a + p.contacts, 0),
+      captureTime: mean(this.captureTimes),
       trips: c.trips,
       tripLength: mean(this.tripLengths.slice(-12)),
       onTrail: onTrail / n,

@@ -35,7 +35,7 @@ export class SharedMemory {
   }
 
   findEntry(report) {
-    if (report.type === 'object') return this.entries.find((e) => e.type === 'object' && e.ref === report.ref) || null;
+    if (report.type === 'object' || report.type === 'prey') return this.entries.find((e) => e.type === report.type && e.ref === report.ref) || null;
     let best = null;
     let bestD = MERGE_RADIUS;
     for (const e of this.entries) {
@@ -71,7 +71,7 @@ export class SharedMemory {
         });
         continue;
       }
-      if (r.type === 'object') {
+      if (r.type === 'object' || r.type === 'prey') {
         entry.x = r.x;
         entry.y = r.y;
       } else {

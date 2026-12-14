@@ -6,7 +6,8 @@ import { wrapAngle, closestOnRect } from './space.js';
 
 const PROBES = [0, 0.35, 0.7, 1.05, 1.45, 1.9, 2.5];
 const ANTENNAE = [-0.6, 0, 0.6];
-const CALM = new Set(['approach', 'seek', 'dance', 'home', 'refuge', 'follow']);
+const CALM = new Set(['approach', 'seek', 'dance', 'home', 'refuge', 'follow', 'encircle', 'intercept', 'track']);
+const HUNTING = new Set(['chase', 'encircle', 'intercept']);
 
 export const BEHAVIOR_LABEL = {
   explore: 'explorar',
@@ -24,6 +25,10 @@ export const BEHAVIOR_LABEL = {
   observe: 'observar en la colmena',
   dance: 'comunicar la fuente',
   negotiate: 'negociar turno',
+  chase: 'perseguir la presa',
+  encircle: 'cercar la presa',
+  intercept: 'interceptar la presa',
+  track: 'rastrear la presa',
   failure: 'falla'
 };
 
@@ -113,6 +118,7 @@ export class Robot {
       robotDist: Infinity,
       zone: null,
       object: null,
+      prey: null,
       pherMax: 0,
       neighbors: []
     };
@@ -249,7 +255,7 @@ export class Robot {
     if (this.behavior === 'negotiate') goals.push('Negociar');
     goals.push(world.scenario.goal);
     this.goals = goals;
-    const task = { transport: 'transportar', routes: 'seguir rastro', nectar: 'recolectar' }[world.scenario.id];
+    const task = { transport: 'transportar', routes: 'seguir rastro', nectar: 'recolectar', hunt: 'cazar' }[world.scenario.id];
     this.options = [...OPTIONS_BY_EMOTION[this.emotion], task];
   }
 
@@ -263,6 +269,7 @@ export class Robot {
     s.robotDist = Infinity;
     s.zone = null;
     s.object = null;
+    s.prey = null;
     s.pherMax = 0;
     s.neighbors.length = 0;
     const range = world.proxRange * fe;
@@ -320,6 +327,18 @@ export class Robot {
       }
     }
     if (s.object) s.count++;
+    if (world.preys.length) {
+      const sight = world.preyRange * fe;
+      let bestPrey = Infinity;
+      for (const p of world.preys) {
+        const d = Math.hypot(p.x - this.x, p.y - this.y) - p.r - this.r;
+        if (d < sight && d < bestPrey) {
+          bestPrey = d;
+          s.prey = p;
+        }
+      }
+      if (s.prey) s.count++;
+    }
     if (world.opts.pheromones && world.food) {
       const L = this.r * 2.5 + 12;
       for (const off of ANTENNAE) {
@@ -380,12 +399,13 @@ export class Robot {
       this.received += 1;
       this.lastReceived = m;
       const I = m.I;
-      if (I.kind === 'help') {
+      if (I.kind === 'help' || I.kind === 'prey') {
         const free = !this.carrying && !this.charging && this.battery > 0.4 && (!world.opts.emotions || this.emotion !== 'anger');
         const willing = specific || mode === 'imitative' || mode === 'neutral' || world.rng() < 0.35;
         if (free && willing && world.time >= this.ignoreObjectUntil) {
-          this.target = { kind: 'object', x: I.x, y: I.y, ref: I.ref };
-          this.learn(world, 'object', I.x, I.y, I.ref, false);
+          const kind = I.kind === 'help' ? 'object' : 'prey';
+          this.target = { kind, x: I.x, y: I.y, ref: I.ref, t: world.time };
+          this.learn(world, kind, I.x, I.y, I.ref, false);
         }
       } else if (I.kind === 'charger' || I.kind === 'flower' || I.kind === 'refuge') {
         this.learn(world, I.kind, I.x, I.y, I.ref, false);
@@ -398,7 +418,7 @@ export class Robot {
   }
 
   learn(world, type, x, y, ref, socialize) {
-    const key = type === 'object' ? 'object' : `${type}:${Math.round(x / 40)}:${Math.round(y / 40)}`;
+    const key = type === 'object' || type === 'prey' ? type : `${type}:${Math.round(x / 40)}:${Math.round(y / 40)}`;
     const isNew = !this.bc.has(key);
     this.bc.set(key, { type, x, y, ref, t: world.time });
     if (socialize && (isNew || world.time >= this.socializeAt)) {
@@ -554,6 +574,11 @@ export class Robot {
       if (k) return this.seekCharge(world, 'reactive');
     }
     if (world.scenario.id === 'routes' && this.hasFood) return this.taskRoutes(world, 'reactive');
+    const prey = this.sense.prey;
+    if (prey && this.battery > 0.3) {
+      world.fireRule(this, RULE.T);
+      return this.goTo(world, prey.x, prey.y, 1, 'chase');
+    }
     this.wander(world, 1, 'evade');
   }
 
@@ -570,7 +595,7 @@ export class Robot {
     if (this.battery < 0.25) return this.seekCharge(world, 'imitative');
     if (world.time >= this.appropriateAt) {
       this.appropriateAt = world.time + 4;
-      const type = { transport: 'object', routes: 'target', nectar: 'flower' }[world.scenario.id];
+      const type = { transport: 'object', routes: 'target', nectar: 'flower', hunt: 'prey' }[world.scenario.id];
       this.appropriate(world, type, 0.75);
     }
     this.task(world, 'imitative');
@@ -584,6 +609,7 @@ export class Robot {
   task(world, mode) {
     if (world.scenario.id === 'transport') return this.taskTransport(world, mode);
     if (world.scenario.id === 'routes') return this.taskRoutes(world, mode);
+    if (world.scenario.id === 'hunt') return this.taskHunt(world, mode);
     return this.taskNectar(world, mode);
   }
 
@@ -691,6 +717,76 @@ export class Robot {
     if (scent < 0.15 && !(known && mode === 'cognitive')) return this.wander(world, mode === 'reactive' ? 1 : 0.85, 'explore');
     const behavior = scent >= world.pherHigh ? 'trail' : 'explore';
     this.antennaWalk(world, world.food, p[0], known ? p[1] : 0, known, behavior, mode === 'reactive' ? 1 : 0.85);
+  }
+
+  taskHunt(world, mode) {
+    const s = this.sense;
+    const t = world.time;
+    const prey = s.prey;
+    if (prey && this.battery > 0.3) {
+      world.fireRule(this, RULE.T);
+      this.learn(world, 'prey', prey.x, prey.y, prey.ref, true);
+      this.target = null;
+      if (t >= this.nextHelp) {
+        world.sendMessage(this, { kind: 'prey', x: prey.x, y: prey.y, ref: prey.ref }, 'visión', 'joy');
+        this.nextHelp = t + 4;
+      }
+      if (mode === 'cognitive') return this.intercept(world, prey);
+      return this.encircle(world, prey);
+    }
+    if (this.target && this.target.kind === 'prey') {
+      const d = Math.hypot(this.target.x - this.x, this.target.y - this.y);
+      if (d < 80 || t - this.target.t > 10) this.target = null;
+      else return this.goTo(world, this.target.x, this.target.y, 0.9, 'track');
+    }
+    if (mode !== 'cognitive' && world.opts.pheromones && s.pherMax >= world.pherHigh) return this.antennaWalk(world, world.food, 2, 0, null, 'trail', 0.9);
+    if (mode === 'imitative' && this.follow(world, (o) => HUNTING.has(o.behavior))) return;
+    if (mode === 'cognitive') {
+      const seen = this.recentPrey(world);
+      if (seen) return this.goTo(world, seen.x, seen.y, 0.8, 'track');
+    }
+    this.wander(world, mode === 'imitative' ? 0.95 : 0.75, 'explore');
+  }
+
+  encircle(world, prey) {
+    const contact = prey.r + this.r + 3;
+    const dx = this.x - prey.x;
+    const dy = this.y - prey.y;
+    const d = Math.hypot(dx, dy);
+    const own = Math.atan2(dy, dx);
+    const sep = (Math.PI * 2) / Math.max(3, prey.need);
+    let push = 0;
+    for (const o of prey.ring) {
+      if (o.id === this.id) continue;
+      const delta = wrapAngle(own - o.a);
+      const gap = Math.abs(delta);
+      if (gap < sep) push += (delta === 0 ? (this.id % 2 ? 1 : -1) : Math.sign(delta)) * (sep - gap);
+    }
+    const phi = own + Math.max(-0.9, Math.min(0.9, push * 0.6));
+    const radius = Math.max(contact, Math.min(d - 35, d * 0.6));
+    this.goTo(world, prey.x + Math.cos(phi) * radius, prey.y + Math.sin(phi) * radius, d < contact + 14 ? 0.55 : 0.95, 'encircle');
+  }
+
+  intercept(world, prey) {
+    const d = Math.hypot(prey.x - this.x, prey.y - this.y);
+    if (d < 90) return this.encircle(world, prey);
+    const lead = Math.min(2, d / (world.vmax * 0.8));
+    this.goTo(world, prey.x + prey.vx * lead, prey.y + prey.vy * lead, 0.85, 'intercept');
+  }
+
+  recentPrey(world) {
+    let best = null;
+    let bestD = Infinity;
+    for (const e of world.memory.entries) {
+      if (e.type !== 'prey' || e.confidence < 0.25 || world.time - e.seen > 10) continue;
+      const d = Math.hypot(e.x - this.x, e.y - this.y);
+      if (d < bestD) {
+        bestD = d;
+        best = e;
+      }
+    }
+    world.trace.hit(FLOW.MEM_CON, this.id);
+    return best && bestD > 30 ? best : null;
   }
 
   taskNectar(world, mode) {
@@ -904,5 +1000,6 @@ export class Robot {
       if (this.hasFood) world.food.deposit(this.x, this.y, (world.opts.q / this.foundLength) * step);
       else if (this.tripTime < 40) world.home.deposit(this.x, this.y, 0.05 * (1 - this.tripTime / 40) * step);
     }
+    if (world.preys.length && world.opts.pheromones && step > 0 && HUNTING.has(this.behavior)) world.food.deposit(this.x, this.y, 0.6 * step);
   }
 }

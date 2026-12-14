@@ -24,7 +24,7 @@ export function renderLegends() {
     ['#0aac23', 'zona de carga'],
     ['#9887ef', 'refugio'],
     ['#e24d8b', 'flor'],
-    ['#d28e05', 'objeto, alimento y feromona']
+    ['#d28e05', 'objeto, presa, alimento y feromona']
   ].map(([c, l]) => `<span class="key"><span class="swatch" style="background:transparent;border:2px solid ${c}"></span>${l}</span>`).join('');
   document.getElementById('emotion-legend').innerHTML = `${emo}<span class="key" style="color:#7f8da8">·</span>${marks}`;
   document.getElementById('emotion-legend-2').innerHTML = emo;
@@ -59,6 +59,14 @@ export function renderKpis(el, world) {
       ['Empujando / esperando', `${k.pushing} / ${k.waiting}`, 'robots pegados a un objeto'],
       ['Tiempo medio de entrega', k.deliveryTime ? `${Math.round(k.deliveryTime)} s` : '—', 'desde que aparece el objeto'],
       ['Mensajes por segundo', num(rate, 1), `colisiones ${num(s.rates.collisions, 1)}/s`]
+    ];
+  } else if (world.scenario.id === 'hunt') {
+    const preys = world.preys.length;
+    tiles = [
+      ['Presas capturadas', String(k.captures), `${preys} presa${preys > 1 ? 's' : ''} en juego · cada una pide ${world.preys[0].need} robots alrededor`],
+      ['Persiguiendo / en contacto', `${k.chasing} / ${k.contacts}`, 'robots tras una presa · robots que la tocan'],
+      ['Tiempo medio de captura', k.captureTime ? `${Math.round(k.captureTime)} s` : '—', 'desde que aparece la presa'],
+      ['Mensajes dirigidos / globales', `${world.counters.targeted} / ${world.counters.global}`, world.opts.ar2p ? 'AR2P avisa a los alegres' : 'AR2P apagado: todo es global']
     ];
   } else if (world.scenario.id === 'routes') {
     tiles = [

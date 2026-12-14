@@ -47,6 +47,7 @@
       <button type="button" role="radio" data-scenario="transport" aria-checked="true">Transporte cooperativo</button>
       <button type="button" role="radio" data-scenario="routes" aria-checked="false">Búsqueda de rutas</button>
       <button type="button" role="radio" data-scenario="nectar" aria-checked="false">Recolección de néctar</button>
+      <button type="button" role="radio" data-scenario="hunt" aria-checked="false">Cacería cooperativa</button>
     </div>
     <div class="control-group">
       <label for="robot-count">Robots</label>
@@ -192,7 +193,7 @@
         </div>
         <div>
           <h4>Para qué sirve en la simulación</h4>
-          <p>Cada mensaje ⟨I, Sf, Ee, Er⟩ lleva en Er la emoción reconocida del destinatario. En el néctar, el aviso de una flor va a los robots tristes, que tienen poca batería; en el transporte, la petición de ayuda va a los alegres. Si desmarcas «Reconocimiento AR2P» en los controles, los mensajes vuelven a ser globales: compáralo en «Mensajes dirigidos / globales».</p>
+          <p>Cada mensaje ⟨I, Sf, Ee, Er⟩ lleva en Er la emoción reconocida del destinatario. En el néctar, el aviso de una flor va a los robots tristes, que tienen poca batería; en el transporte, la petición de ayuda va a los alegres, y en la cacería, el aviso de presa a la vista también. Si desmarcas «Reconocimiento AR2P» en los controles, los mensajes vuelven a ser globales: compáralo en «Mensajes dirigidos / globales».</p>
         </div>
       </div>
       <figure class="ar2p-example">
@@ -238,6 +239,7 @@
           <li><strong>Subestados:</strong> la tesis los define sobre el tiempo total; aquí usan una ventana móvil de unos 15 s para que la emoción pueda cambiar.</li>
           <li><strong>AR2P:</strong> los pesos de los módulos de emoción se aprenden de la misma base de reglas; el ejemplo de la tesis que reconoce la tristeza (tabla 4.11) se reproduce tal cual en las pruebas.</li>
           <li><strong>MCD:</strong> las relaciones son las de la sección 4.2 con peso 0,5 y función sigmoide; la tesis no publica la matriz de pesos.</li>
+          <li><strong>Cacería cooperativa:</strong> escenario añadido; la tesis la cita como tarea clásica (secciones 1.7 y 1.8) pero no la verifica. Usa la persecución de la sección 7.1 con las mismas reglas, mensajes y memoria colectiva. Una presa cae cuando la tocan N robots y no le queda un hueco de más de 180° para escapar; las paredes también cierran.</li>
           <li><strong>Evasión entre robots:</strong> separación reactiva con sondas, no ORCA.</li>
           <li><strong>Plataforma:</strong> robots simulados con los sensores del anexo A (infrarrojos de suelo, proximidad y un sensor virtual de feromona).</li>
         </ul>
