@@ -54,6 +54,10 @@ La tesis fija la estructura, pero no publica todos los valores numéricos. Aquí
 
 Gil Pérez, Á. E. (2019). *Cooperación de Múltiples Robots*. Tesis doctoral, Doctorado en Ciencias Aplicadas, Facultad de Ingeniería, Universidad de Los Andes, Mérida, Venezuela.
 
+## Cómo citar
+
+El repositorio trae un [`CITATION.cff`](CITATION.cff): GitHub muestra el botón «Cite this repository» con la referencia de la tesis.
+
 ## Licencia
 
 El código se publica con la [licencia MIT](LICENSE).

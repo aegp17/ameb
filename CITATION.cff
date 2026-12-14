@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "Si usas este software, cita la tesis doctoral en la que se basa."
+type: software
+title: "AMEB: simulación de una arquitectura para sistemas multi-robots con comportamiento emergente"
+abstract: "Simulación en el navegador de AMEB, la arquitectura de la tesis doctoral «Cooperación de Múltiples Robots»: robots con un modelo emocional difuso, reconocimiento de emociones con AR2P y verificación de la emergencia con un mapa cognitivo difuso."
+authors:
+  - family-names: "Gil Pérez"
+    given-names: "Ángel Eduardo"
+    orcid: "https://orcid.org/0000-0002-4150-5246"
+license: MIT
+repository-code: "https://github.com/aegp17/ameb"
+url: "https://ameb.agentic-amr.com"
+date-released: 2026-12-11
+keywords:
+  - multi-robot systems
+  - swarm robotics
+  - emergent behavior
+  - artificial emotions
+  - fuzzy cognitive maps
+preferred-citation:
+  type: thesis
+  title: "Cooperación de Múltiples Robots"
+  authors:
+    - family-names: "Gil Pérez"
+      given-names: "Ángel Eduardo"
+      orcid: "https://orcid.org/0000-0002-4150-5246"
+  thesis-type: "Tesis doctoral (Ph.D. en Ciencias Aplicadas)"
+  institution:
+    name: "Universidad de Los Andes"
+    city: "Mérida"
+    country: VE
+  department: "Facultad de Ingeniería, Doctorado en Ciencias Aplicadas"
+  year: 2019
+  languages:
+    - es
