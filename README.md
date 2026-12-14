@@ -53,3 +53,7 @@ La tesis fija la estructura, pero no publica todos los valores numéricos. Aquí
 ## Cita
 
 Gil Pérez, Á. E. (2019). *Cooperación de Múltiples Robots*. Tesis doctoral, Doctorado en Ciencias Aplicadas, Facultad de Ingeniería, Universidad de Los Andes, Mérida, Venezuela.
+
+## Licencia
+
+El código se publica con la [licencia MIT](LICENSE).
